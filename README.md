@@ -2,9 +2,21 @@
 
 # One Bit per Prime Achieves Maximal Worst-Case Distinguishing Power
 
-**Technical note · 1 January 2027 · Conjecture and independent analysis**
+**Featured application · [Post-hoc encoding for trained models](applications/inference/POSTHOC.md)**
 
-[Part I · The idea](#part-i-the-idea)  |  [Part II · The mathematics](#part-ii-the-mathematics)  |  [Amended note](CONJECTURE.md)  |  [Run the examples](#run-the-examples)  |  [Application · Integer inference](applications/inference/README.md)
+**Can you switch to integer comparisons without retraining a neural network?** We took the 32-bit scores from a trained digit classifier and turned them into integers that preserve numerical order. The integer routine reproduced **all 360 class rankings** on the test set. Both methods recognized 348 digits and made the same 12 mistakes. Every weight and bias stayed byte-for-byte identical.
+
+| What did the comparison need to decide? | Mean prefix depth (bits) | Maximum (bits) |
+| --- | ---: | ---: |
+| Which digit won? | **6.40** | **11** |
+| Which three digits scored highest? | 7.91 | 18 |
+| How did all ten digits rank? | 11.20 | 18 |
+
+[Reproduce the experiment](applications/inference/POSTHOC.md#reproduce-the-run) · [Integer comparison code](applications/inference/posthoc.py) · [Explore integer inference](applications/inference/README.md)
+
+The program reads each full score, then compares the integer keys from the leading bit onward. On average, **6.4 bits** settled the winner. The model still runs in floating point. Hardware speed and energy savings remain open questions.
+
+**Technical note · 1 January 2027** · [Part I. The idea](#part-i-the-idea) · [Part II. The mathematics](#part-ii-the-mathematics) · [Amended note](CONJECTURE.md) · [Run the examples](#run-the-examples)
 
 > **Finding.** One yes-or-no question per prime can preserve every distinction made by countably many exact real measurements. The choice of questions matters. Reading just the parity of each prime exponent loses information. With a different assignment, every pair of distinct objects in a separable family can even disagree on exactly half the primes in the limit.
 
@@ -90,7 +102,13 @@ A display reader measures the brightness of seven segments. Each reading has eig
 
 The [inference research track](applications/inference/README.md) shows how to stop as soon as every possible value of the unread bits gives the same answer. In the experiment, the reader needed just the first bit from each segment for 10,000 readings close to clean digits. On 256 deliberately tied readings it needed every bit. The proof explains when the decision is final. The hardware experiment asks whether checking that condition saves energy.
 
-The [frozen model experiment](applications/inference/POSTHOC.md) takes the scores from a trained neural network without changing its weights. On 360 handwritten digits, at most 11 leading bits per ordered score sufficed to identify every winner. Separating all 3,600 distinct scores in that sample took 31 bits.
+### Can the same bits find the nearest match?
+
+In the [frozen model experiment](applications/inference/POSTHOC.md), the leading 11 bits of each ordered score were enough to pick the winner on every image. Separating all 3,600 scores across images took 31 bits. A close race between two low scores can affect their order without changing the winner.
+
+Now ask which of 1,437 stored examples lies closest to a new image’s ten scores. Counting differing bits in the original floating-point words changed the nearest example on **352 of 360 queries** compared with exact Euclidean distance. Scaling the scores to exact integers and comparing squared distances agreed with the double-precision search on all 360 queries. Those integers can be much wider than the original scores.
+
+The primes label the bit positions. The comparison rule supplies the guarantee. To preserve a ranking, choose an encoding that keeps the scores in numerical order. To preserve a nearest match, check that the rule respects the distance you care about.
 
 ### Run the examples
 
