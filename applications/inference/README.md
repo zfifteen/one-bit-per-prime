@@ -8,6 +8,8 @@
 
 **Two experiments.** Start below for a seven-segment reader with integer inputs. For an already trained network, see [Application 01B · Integer comparisons after a frozen floating-point model](POSTHOC.md). Its integer keys matched every class ranking on 360 test images. Plain Hamming search changed the nearest record on 352 of them.
 
+**From model to network.** The [PNN/1 communication protocol](../../protocol/README.md) implements an exact nearest-record request using the existing model scores. The [running research notes](../../research/NOTES.md) cover the transition from bit counts to measured TCP application traffic.
+
 ## Part I. A display reader that knows when to stop
 
 Imagine a camera aimed at a digital meter. An earlier stage locates the display and reports seven brightness readings, one per segment. Each ranges from 0 to 255. The final stage picks the digit whose ideal pattern is closest to those readings. A lit segment has ideal brightness 255 and a dark segment has ideal brightness 0.

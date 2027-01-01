@@ -27,7 +27,8 @@ def snapshot(model):
     return tuple(a.tobytes() for a in model.coefs_ + model.intercepts_)
 
 
-def audit():
+def frozen_outputs():
+    """Fit the fixture once and expose exactly the outputs used by both audits."""
     data, labels = load_digits(return_X_y=True)
     train, test, y_train, y_test = train_test_split(
         data.astype(np.float32) / 16, labels, test_size=0.2,
@@ -42,6 +43,11 @@ def audit():
     # The interface starts *after* predict_proba, including its softmax.
     scores = model.predict_proba(test)
     catalog = model.predict_proba(train)
+    return model, before, test, y_test, scores, catalog
+
+
+def audit():
+    model, before, test, y_test, scores, catalog = frozen_outputs()
     queries, records = words(scores), words(catalog)
     for original, raw in [(scores, queries), (catalog, records)]:
         if np.asarray(raw, dtype=np.uint32).tobytes() != original.tobytes():
@@ -52,7 +58,7 @@ def audit():
     np.testing.assert_array_equal(ordered, reference)
     predicted = model.classes_[ordered[:, 0]]
     np.testing.assert_array_equal(predicted, model.predict(test))
-    print("queries, catalog, scores per row:", len(test), len(train), scores.shape[1])
+    print("queries, catalog, scores per row:", len(test), len(catalog), scores.shape[1])
     print("correct labels:", int((predicted == y_test).sum()))
     print("full ranking mismatches: 0")
     cuts = []

@@ -2,7 +2,7 @@
 
 # One Bit per Prime Achieves Maximal Worst-Case Distinguishing Power
 
-**Featured application · [Post-hoc encoding for trained models](applications/inference/POSTHOC.md)**
+**Featured application · [Post-hoc encoding for trained models](applications/inference/POSTHOC.md) · [PNN/1 protocol](protocol/README.md) · [Research notes](research/NOTES.md)**
 
 **Can you switch to integer comparisons without retraining a neural network?** We took the 32-bit scores from a trained digit classifier and turned them into integers that preserve numerical order. The integer routine reproduced **all 360 class rankings** on the test set. Both methods recognized 348 digits and made the same 12 mistakes. Every weight and bias stayed byte-for-byte identical.
 
@@ -15,6 +15,10 @@
 [Reproduce the experiment](applications/inference/POSTHOC.md#reproduce-the-run) · [Integer comparison code](applications/inference/posthoc.py) · [Explore integer inference](applications/inference/README.md)
 
 The program reads each full score, then compares the integer keys from the leading bit onward. On average, **6.4 bits** settled the winner. The model still runs in floating point. Hardware speed and energy savings remain open questions.
+
+**Can a server find the exact nearest record before the device finishes sending its scores?** [PNN/1](protocol/README.md) sends the leading bits first. The server requests the rest only when the missing bits could still affect its answer. In three local TCP benchmarks, the protocol matched exhaustive search on **356 of 356 held-out queries** while sending **25.0% to 54.8% fewer application bytes** than full transmission. The extra computation increased latency on localhost.
+
+[Wire specification](protocol/SPEC.md) · [Run the socket demo](protocol/demo.py) · [Benchmark results](protocol/README.md#held-out-tcp-benchmark) · [Raw data](protocol/results.csv)
 
 **Technical note · 1 January 2027** · [Part I. The idea](#part-i-the-idea) · [Part II. The mathematics](#part-ii-the-mathematics) · [Amended note](CONJECTURE.md) · [Run the examples](#run-the-examples)
 

@@ -4,6 +4,8 @@
 
 [Inference track](README.md) · [Integer operations](posthoc.py) · [Model audit](frozen_digits.py) · [Tests](../../test_posthoc.py)
 
+**Follow-up.** The [streaming experiment](../../research/NOTES.md#06-can-we-find-the-answer-before-seeing-the-entire-query) tests decisions with unread bits. The [standalone protocol](../../protocol/README.md) measures the bytes and latency of a client and server exchanging those bits over TCP.
+
 ## Part I. How much of a score decides the winner?
 
 A trained network looks at a handwritten digit and produces ten scores. Suppose you only need to know which digit wins. How much of each score do you need to read?
