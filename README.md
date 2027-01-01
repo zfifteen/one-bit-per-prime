@@ -146,7 +146,7 @@ This gives the precise boundary even for an uncountable measurement index set $I
 ```math
 \pi(i,k)=\frac{(i+k)(i+k+1)}{2}+i,
 \qquad
-P_{p_{\pi(i,k)}}(x)=\mathbf{1}\{q_k<f_i(x)\}.
+P_{p_{\pi(i,k)}}(x)=\mathbf{1}\{f_i(x) > q_k\}.
 ```
 
 The pairs with $i+k=s$ occupy consecutive indices starting at $s(s+1)/2$. These intervals partition $\mathbb{N}$. If two readings differ at coordinate $i$, a rational strictly between them witnesses a differing bit. Conversely, equal readings give equal bits. A finite family can be padded with constants. Exact comparison with a rational is a mathematical predicate and may be undecidable from a particular representation of a real.
@@ -229,7 +229,7 @@ For each fixed pair the right side tends to zero, establishing an ordinary limit
 **Upper bound.** Choose any $M\geq 2$ distinct objects. If $t$ of their answers are one in a column, exactly $t(M-t)\leq M^2/4$ unordered pairs differ there. Averaging over the first $N$ columns gives the binary Plotkin counting bound
 
 ```math
-\frac{1}{\binom{M}{2}}\sum_{a<b}d_N(x_a,x_b)
+\frac{2}{M(M-1)}\sum_{b > a}d_N(x_a,x_b)
 \leq\frac{M}{2(M-1)}.
 ```
 
