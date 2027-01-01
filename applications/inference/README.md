@@ -6,6 +6,8 @@
 
 **Research question.** Can a device stop reading a model's output as soon as the remaining bits cannot change its decision? For a specific class of nearest-prototype classifiers, we can prove exactly when to stop. Whether doing so reduces latency or energy on a particular device remains open.
 
+**Two experiments.** Start below for a seven-segment reader with integer inputs. For an already trained network, see [Application 01B · Integer comparisons after a frozen floating-point model](POSTHOC.md). Its integer keys matched every class ranking on 360 test images. Plain Hamming search changed the nearest record on 352 of them.
+
 ## Part I. A display reader that knows when to stop
 
 Imagine a camera aimed at a digital meter. An earlier stage locates the display and reports seven brightness readings, one per segment. Each ranges from 0 to 255. The final stage picks the digit whose ideal pattern is closest to those readings. A lit segment has ideal brightness 255 and a dark segment has ideal brightness 0.

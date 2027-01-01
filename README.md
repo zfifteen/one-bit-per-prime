@@ -90,6 +90,8 @@ A display reader measures the brightness of seven segments. Each reading has eig
 
 The [inference research track](applications/inference/README.md) shows how to stop as soon as every possible value of the unread bits gives the same answer. In the experiment, the reader needed just the first bit from each segment for 10,000 readings close to clean digits. On 256 deliberately tied readings it needed every bit. The proof explains when the decision is final. The hardware experiment asks whether checking that condition saves energy.
 
+The [frozen model experiment](applications/inference/POSTHOC.md) takes the scores from a trained neural network without changing its weights. On 360 handwritten digits, at most 11 leading bits per ordered score sufficed to identify every winner. Separating all 3,600 distinct scores in that sample took 31 bits.
+
 ### Run the examples
 
 With Python 3.10 or newer, run these commands from the repository directory. The examples use only the standard library.
