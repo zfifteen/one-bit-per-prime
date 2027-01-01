@@ -78,7 +78,7 @@ For a finite IEEE 754 binary32 word, replace negative zero with positive zero fo
 Let the descending keys be K₁ through Kₙ. For distinct keys a and b the first differing bit occurs at the following depth, counting from one.
 
 ```math
-s(a,b)=33-\operatorname{bitlength}(a\oplus b).
+s(a,b)=33-\text{bitlength}(a\oplus b).
 ```
 
 The highest set bit of XOR is exactly the first disagreement from the left. The top-k membership test compares the prefixes of Kₖ and Kₖ₊₁. Once those differ, every member outranks every outsider regardless of the unread bits. The complete strict order requires the maximum depth over adjacent pairs. Equal boundary keys use all 32 bits under our policy and then the original index. Selecting every item needs zero bits.
