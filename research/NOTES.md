@@ -192,3 +192,9 @@ We calibrated the initial widths separately for BOX and SUM on disjoint calibrat
 All 1,424 test transactions returned the reference index. A second run reproduced every non-timing field in the [per-query log](../protocol/results.csv). SUM requested a suffix on 33 of 356 queries. These are application bytes across both directions, including feedback and replies. Entry 08 used a different model, catalog and test split, and counted query payload alone.
 
 **Negative finding.** FULL had the lowest median latency on all three workloads. SUM saved application bytes but spent additional time on exact bounds. We have no evidence yet for lower end-to-end latency on a constrained link, less energy consumption or lower hardware cost. The next test should emulate or measure real link rates, round-trip delays and packet overhead before selecting a deployment target.
+
+### 12. Localhost latency investigation
+
+We reproduced the slowdown on decoded queries without sockets and on requests that needed no suffix. The first receiver repeatedly solved constrained minimizations for rivals that could be excluded by a distance bound. See the [proof and latency audit](../protocol/LATENCY.md) and [paired results](../protocol/latency.csv).
+
+A triangle-inequality screen and exact reuse of precomputed squared norms reduced the detailed check count from 42,577 to 279 per pass. In five paired passes median SUM round-trip latency fell by 71.9% on Wine, 82.4% on Digits and 78.5% on Blobs32. All 7,120 timed replies matched the independent reference, with unchanged refinement decisions. Optimized FULL still had the lowest median on all three workloads. The new screen stores one distance per catalog row. Larger catalogs and real bandwidth-limited links remain untested.

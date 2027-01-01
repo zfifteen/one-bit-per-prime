@@ -123,6 +123,45 @@ class Compliance(unittest.TestCase):
         replay((1,), [(0,), (1,)], pnn.BOX, 31)
         replay((ONE, 1), [(ONE, 0), (ONE, 1)], pnn.SUM, 10)
 
+    def test_radius_cutoff_keeps_ties(self):
+        # Subnormal words are integer steps in the smallest unit. At x=0,
+        # the rival at 2 lies exactly at the 2R cutoff. At x=1 it ties.
+        for rows, expected in [([(2,), (0,)], None), ([(0,), (2,)], 0)]:
+            self.assertEqual(pnn.Catalog(rows)._certify((0,), (1,), False), expected)
+        # Full precision must survive subtraction of large, nearly equal norms.
+        data = pnn.Catalog([(ONE, 1), (ONE, 0), (ONE, 2)])
+        self.assertEqual(list(data._distances((pnn.UNIT, 0))), [1, 0, 4])
+
+    def test_screen_matches_unscreened_certificate(self):
+        rng = random.Random(451)
+        for _ in range(300):
+            d = rng.randrange(2, 9)
+            def sample():
+                cuts = sorted([0, 256] + [rng.randrange(257) for _ in range(d-1)])
+                return tuple(int.from_bytes(struct.pack('!f', (b-a)/256), 'big')
+                             for a, b in zip(cuts, cuts[1:]))
+            q = sample()
+            rows = [sample() for _ in range(10)]
+            catalog = pnn.Catalog(rows + [rows[0]])
+            mask = (1 << rng.randrange(32)) - 1
+            lo = tuple(pnn.units(w & ~mask) for w in q)
+            hi = tuple(pnn.units(min(ONE, w | mask)) for w in q)
+            for band in (False, True):
+                x = pnn._point(lo, hi, band)
+                costs = [sum((u-v)**2 for u, v in zip(row, x)) for row in catalog.rows]
+                self.assertEqual(list(catalog._distances(x)), costs)
+                a = costs.index(min(costs))
+                answer = a
+                for b, row in enumerate(catalog.rows):
+                    if a == b:
+                        continue
+                    c = tuple(u-v for u, v in zip(catalog.rows[a], row))
+                    gap = catalog.norms[b] - catalog.norms[a] + 2*pnn._minimum(c, lo, hi, band)
+                    if gap < 0 or (gap == 0 and b < a):
+                        answer = None
+                        break
+                self.assertEqual(catalog._certify(lo, hi, band), answer)
+
     def test_bad_wire(self):
         catalog = pnn.Catalog(ROWS)
         for tx in ['220e0002', '12200002', '120e0000', '120e0003',

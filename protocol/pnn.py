@@ -1,6 +1,8 @@
 """PNN/1, draft. Standalone Python 3.10+ implementation, standard library only."""
 import struct
 from dataclasses import dataclass
+from math import isqrt
+from operator import mul
 
 FULL, BOX, SUM, OMIT = 0x10, 0x11, 0x12, 0x13
 MATCH, MORE, TAIL = b"\x18", b"\x19", b"\x1a"
@@ -113,6 +115,18 @@ def _minimum(c, lo, hi, constrained):
     return value
 
 
+def _radius2(x, lo, hi, constrained):
+    """Upper bound on squared displacement from x for any compatible query."""
+    if constrained:
+        # For coordinate i, subtract the other coordinates' extreme sums.
+        lower = UNIT - TOL - sum(hi)
+        upper = UNIT + TOL - sum(lo)
+        return sum(max(v - max(a, lower + b), min(b, upper + a) - v)**2
+                   for v, a, b in zip(x, lo, hi))
+    # With independent intervals, nomination always uses the lower corner.
+    return sum((b-a)**2 for a, b in zip(lo, hi))
+
+
 class Catalog:
     """Ordered, fixed server rows. Ties go to the smallest row index."""
     def __init__(self, rows):
@@ -124,15 +138,28 @@ class Catalog:
             raise ProtocolError("invalid catalog shape")
         self.norms = tuple(sum(v*v for v in row) for row in self.rows)
 
+    def _distances(self, x):
+        # Reuse each row's cached norm. All operands are Python integers,
+        # so cancellation in the expanded square is exact.
+        xx = sum(map(mul, x, x))
+        return (xx + norm - 2*sum(map(mul, row, x))
+                for row, norm in zip(self.rows, self.norms))
+
     def _nearest(self, x):
-        def cost(i):
-            return sum((u-v)**2 for u, v in zip(self.rows[i], x))
-        return min(range(len(self.rows)), key=cost)
+        return min((cost, i) for i, cost in enumerate(self._distances(x)))[1]
 
     def _certify(self, lo, hi, constrained):
-        a = self._nearest(_point(lo, hi, constrained))
+        x = _point(lo, hi, constrained)
+        distances = list(self._distances(x))
+        best = min(distances)
+        a = distances.index(best)
+        # A rival farther than dist(a, x) + 2R cannot win anywhere in
+        # the radius-R ball. Round down the squared cutoff, since all
+        # squared distances are integers. Keep equality for the tie rule.
+        radius2 = _radius2(x, lo, hi, constrained)
+        cutoff = best + 4*radius2 + isqrt(16*best*radius2)
         for b, row in enumerate(self.rows):
-            if a == b:
+            if a == b or distances[b] > cutoff:
                 continue
             c = tuple(u-v for u, v in zip(self.rows[a], row))
             gap = self.norms[b] - self.norms[a] + 2*_minimum(c, lo, hi, constrained)

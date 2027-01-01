@@ -16,7 +16,7 @@
 
 The program reads each full score, then compares the integer keys from the leading bit onward. On average, **6.4 bits** settled the winner. The model still runs in floating point. Hardware speed and energy savings remain open questions.
 
-**Can a server find the exact nearest record before the device finishes sending its scores?** [PNN/1](protocol/README.md) sends the leading bits first. The server requests the rest only when the missing bits could still affect its answer. In three local TCP benchmarks, the protocol matched exhaustive search on **356 of 356 held-out queries** while sending **25.0% to 54.8% fewer application bytes** than full transmission. The extra computation increased latency on localhost.
+**Can a server find the exact nearest record before the device finishes sending its scores?** [PNN/1](protocol/README.md) sends the leading bits first. The server requests the rest only when the missing bits could still affect its answer. In three local TCP benchmarks, the protocol matched exhaustive search on **356 of 356 held-out queries** while sending **25.0% to 54.8% fewer application bytes** than full transmission. A [follow-up optimization](protocol/LATENCY.md) cut median protocol latency by 72% to 82%. Sending full scores was still faster on localhost.
 
 [Wire specification](protocol/SPEC.md) · [Run the socket demo](protocol/demo.py) · [Benchmark results](protocol/README.md#held-out-tcp-benchmark) · [Raw data](protocol/results.csv)
 

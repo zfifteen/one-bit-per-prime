@@ -8,6 +8,8 @@ PNN/1 sends the first few bits of each score. The server considers all values th
 
 **Result.** Over a local TCP connection, the normalization-aware protocol returned the exact nearest row on all 356 held-out queries across three workloads. Application traffic fell by 25.0% to 54.8% compared with full transmission. The Python implementation took longer on localhost in all three workloads.
 
+**Latency investigation.** [An exact distance bound](LATENCY.md) eliminated 99.34% of the detailed rival checks on these queries. Together with cached squared norms it cut median SUM latency by 72% to 82% in a paired rerun. FULL remained faster on localhost. The original measurements below are preserved for comparison.
+
 ## Run the demo
 
 Copy this directory by itself or run these commands from the repository root. The demo and tests use Python 3.10 or newer and only the standard library.
@@ -83,6 +85,8 @@ We tested every even width from 10 through 30 on the calibration queries, minimi
 
 ### Results
 
+These are the [original receiver](https://github.com/zfifteen/one-bit-per-prime/tree/000986dd086ddcbdae1166124d7c97258419a105/protocol) results. For the current implementation see the [paired latency comparison](LATENCY.md).
+
 Each row reports the mean application bytes per query, the number of requests requiring a suffix and two round-trip latency statistics in microseconds. All 1,424 test transactions matched the independent oracle. No sum check triggered a FULL bypass in this sample. Tests exercise bypass separately.
 
 | Workload | Policy | Bytes/query | Suffix requests | Median µs | 95th percentile µs |
@@ -102,7 +106,7 @@ Each row reports the mean application bytes per query, the number of requests re
 
 **Tradeoff.** In the 32-class workload SUM sent fewer bytes than BOX but needed four more follow-ups. On a high-latency link, the additional round trips may outweigh the byte savings. The current reference favors a short, inspectable proof over computational speed.
 
-For a rough deployment screen, compare time saved sending fewer bytes with the extra local computation plus the probability of refinement times the additional network round-trip delay. On Digits, mean savings were 20.91 bytes and the mean extra local time was about 1.20 ms. At a hypothetical 1 ms additional round trip, ignoring packet overhead, the break-even rate is roughly 135 kbit/s. This is an estimate. No physical bandwidth-limited link or energy measurements were used.
+For a rough deployment screen, compare time saved sending fewer bytes with the extra local computation plus the probability of refinement times the additional network round-trip delay. On the original Digits run, mean savings were 20.91 bytes and the mean extra local time was about 1.20 ms. At a hypothetical 1 ms additional round trip, ignoring packet overhead, the break-even rate is roughly 135 kbit/s. This is an estimate. No physical bandwidth-limited link or energy measurements were used.
 
 ## Scope and prior work
 
