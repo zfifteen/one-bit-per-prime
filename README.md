@@ -4,7 +4,7 @@
 
 **Technical note · 1 January 2027 · Conjecture and independent analysis**
 
-[Part I · The idea](#part-i-the-idea)  |  [Part II · The mathematics](#part-ii-the-mathematics)  |  [Amended note](CONJECTURE.md)  |  [Run the examples](#run-the-examples)
+[Part I · The idea](#part-i-the-idea)  |  [Part II · The mathematics](#part-ii-the-mathematics)  |  [Amended note](CONJECTURE.md)  |  [Run the examples](#run-the-examples)  |  [Application · Integer inference](applications/inference/README.md)
 
 > **Finding.** One yes-or-no question per prime can preserve every distinction made by countably many exact real measurements. The choice of questions matters. Reading just the parity of each prime exponent loses information. With a different assignment, every pair of distinct objects in a separable family can even disagree on exactly half the primes in the limit.
 
@@ -83,6 +83,12 @@ There is another way to ask the questions. At each step, select a finite group o
 Four differences in eight answers. The same rule works for every pair of different inputs. Pick a position where the two rows differ. Pair each question that uses this position with the same question leaving it out. The answers agree on one question and disagree on the other.
 
 **In the long run, every distinct pair disagrees half the time.** No binary rule can guarantee a higher long-run fraction for every pair in an infinite collection. That statement allows each question to combine several bits. A question restricted to data from a single prime faces a different problem.
+
+### How many bits does a decision need?
+
+A display reader measures the brightness of seven segments. Each reading has eight bits. Can it name the digit before it reads all eight bits from every segment?
+
+The [inference research track](applications/inference/README.md) shows how to stop as soon as every possible value of the unread bits gives the same answer. In the experiment, the reader needed just the first bit from each segment for 10,000 readings close to clean digits. On 256 deliberately tied readings it needed every bit. The proof explains when the decision is final. The hardware experiment asks whether checking that condition saves energy.
 
 ### Run the examples
 
